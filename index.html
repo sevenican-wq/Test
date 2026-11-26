@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLWD & SLD | 3D Interactive Architectural Window & Door Configurator</title>
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #0a0e17;
+    --bg-card: rgba(15, 23, 42, 0.85);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-accent: rgba(212, 175, 55, 0.4);
+    --gold: #d4af37;
+    --gold-light: #f3e5ab;
+    --gold-gradient: linear-gradient(135deg, #e6c667 0%, #b88e28 100%);
+    --gold-glow: rgba(212, 175, 55, 0.3);
+    --accent-blue: #3b82f6;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --radius-lg: 20px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-main: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-dark);
+    background-image: 
+      radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 40%);
+    color: var(--text-main);
+    font-family: 'Prompt', 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* App Shell Container */
+  .app-container {
+    max-width: 1520px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Top Navigation Bar */
+  .navbar {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-main);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-logo {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--gold);
+    box-shadow: 0 0 15px var(--gold-glow);
+  }
+
+  .brand-info h1 {
+    font-family: 'Outfit', 'Prompt', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-info h1 .badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    color: var(--gold);
+    border-radius: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .brand-info p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .lang-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition-fast);
+  }
+
+  .lang-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Main Workspace Layout */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 450px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (max-width: 1180px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  /* Left Panel: Stage & Visualizer */
+  .stage-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--shadow-main);
+  }
+
+  .stage-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 12px;
+  }
+
+  .type-selector {
+    display: flex;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .type-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+  }
+
+  .type-btn.active {
+    background: var(--gold-gradient);
+    color: #0b0f17;
+    box-shadow: 0 2px 10px var(--gold-glow);
+  }
+
+  .tool-btn-group { display: flex; gap: 8px; }
+
+  .tool-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+
+  .tool-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); }
+  .tool-btn.active { background: rgba(212, 175, 55, 0.15); border-color: var(--gold); color: var(--gold); }
+
+  /* 3D Canvas Viewport Holder */
+  .viewport-holder {
+    width: 100%;
+    height: 600px;
+    background: radial-gradient(circle at 50% 30%, #1a2332 0%, #080c14 100%);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8);
+    cursor: grab;
+  }
+
+  .viewport-holder:active { cursor: grabbing; }
+
+  #canvas3D {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .view-3d-hint {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 11px;
+    color: var(--gold-light);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Product Code Banner */
+  .code-banner {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .code-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .code-val {
+    font-family: 'Outfit', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.05em;
+  }
+
+  /* Right Control Panel */
+  .controls-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: var(--shadow-main);
+    max-height: 800px;
+    overflow-y: auto;
+  }
+
+  .controls-panel::-webkit-scrollbar { width: 5px; }
+  .controls-panel::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
+
+  /* Price Header Card */
+  .price-card {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(15, 23, 42, 0.9) 100%);
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  }
+
+  .price-info .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .price-info .amount {
+    font-family: 'Outfit', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+
+  .btn-quote {
+    background: var(--gold-gradient);
+    color: #0b0f17;
+    border: none;
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    font-family: 'Prompt', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    box-shadow: 0 4px 15px var(--gold-glow);
+  }
+
+  .btn-quote:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4); }
+
+  /* Option Section Groups */
+  .option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 14px;
+  }
+
+  .option-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .option-title span { color: var(--gold-light); font-weight: 500; text-transform: none; font-size: 12px; }
+
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 8px;
+  }
+
+  .swatch-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    text-align: left;
+  }
+
+  .swatch-btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); }
+
+  .swatch-btn.selected {
+    background: rgba(212, 175, 55, 0.15);
+    border-color: var(--gold);
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.15);
+  }
+
+  .swatch-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+  }
+
+  .picker-panel {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .picker-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .picker-targets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .picker-target-btn,
+  .picker-upload-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+  }
+
+  .picker-target-btn.active,
+  .picker-upload-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold-light);
+    background: rgba(212, 175, 55, 0.12);
+  }
+
+  .picker-preview-wrap {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .picker-preview {
+    width: 100%;
+    height: 170px;
+    display: block;
+    cursor: crosshair;
+    background:
+      linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.03) 75%),
+      linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.03) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 8px 8px;
+  }
+
+  .picker-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .picker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .picker-chip-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: #64748b;
+  }
+
+  .picker-help {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  
+  .btn-time-4d {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: var(--transition-fast);
+  }
+  .btn-time-4d:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .btn-time-4d.active { background: var(--gold-gradient); color: #0f172a; font-weight: 700; box-shadow: 0 0 8px var(--gold-glow); }
+
+/* Modal */
+  .modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(5, 8, 14, 0.85);
+    backdrop-filter: blur(12px);
+    display: none;
+    place-items: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+
+  .modal-backdrop.active { display: grid; }
+
+  .modal-card {
+    background: #0f172a;
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-lg);
+    max-width: 650px;
+    width: 100%;
+    padding: 28px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+    color: var(--text-main);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+
+  .modal-close:hover { color: #fff; background: rgba(255,255,255,0.15); }
+
+  .modal-title { font-family: 'Outfit', 'Prompt', sans-serif; font-size: 20px; font-weight: 700; color: #fff; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .summary-table td { padding: 9px 0; border-bottom: 1px solid var(--border-subtle); }
+  .summary-table td:nth-child(2) { text-align: right; font-weight: 600; color: var(--gold-light); }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; color: var(--text-muted); }
+
+  .form-input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+    font-family: inherit;
+  }
+  .form-input:focus { border-color: var(--gold); }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Top Navigation Header -->
+  <header class="navbar">
+    <div class="brand-group">
+      <div class="brand-logo">3D</div>
+      <div class="brand-info">
+        <h1>SLWD & SLD ALUMINUM <span class="badge">PRO 3D ENGINE</span></h1>
+        <p id="taglineSub">ระบบจำลองสเปกหน้าต่าง SLWD & ประตู SLD แบบ 3D สามมิติ (Standalone 3D Engine)</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="lang-btn" onclick="toggleLanguage()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="langLabel">TH / ENG</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Workspace Grid -->
+  <div class="workspace">
+    <!-- Visual Stage Panel -->
+    <div class="stage-panel">
+      <div class="stage-toolbar">
+        <!-- Main Category Selector: SLWD vs SLD -->
+        <div class="type-selector">
+          <button class="type-btn active" id="btnTypeSLWD" onclick="setProductType('SLWD')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            <span id="lblTypeSLWD">หน้าต่าง SLWD (Window)</span>
+          </button>
+          <button class="type-btn" id="btnTypeSLD" onclick="setProductType('SLD')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            <span id="lblTypeSLD">ประตู SLD (Door)</span>
+          </button>
+        </div>
+
+        <div class="tool-btn-group">
+          <button class="tool-btn" id="btnSlideOpen" onclick="toggleSlideOpen()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <span id="lblSlideOpen">ทดสอบเลื่อนบาน</span>
+          </button>
+          <button class="tool-btn" id="btnRotate3D" onclick="toggleAutoRotate()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            <span id="lblRotate3D">หมุน 360°</span>
+          </button>
+          <button class="tool-btn" onclick="reset3DCamera()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+            <span id="lblResetCam">รีเซ็ตมุมมอง</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Canvas Viewport Holder -->
+      <div class="viewport-holder" id="viewportHolder">
+        <canvas id="canvas3D" width="800" height="600"></canvas>
+        <div class="view-3d-hint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          <span id="lbl3DHint">คลิกลากเมาส์เพื่อหมุนมุมมอง 3D 360° | สโครลเมาส์เพื่อซูม</span>
+        </div>
+      </div>
+
+      <!-- Live Product Code Banner -->
+      <div class="code-banner">
+        <div>
+          <div class="code-title" id="lblProductCodeTitle">รหัสสินค้ามาตรฐาน 3D (Product Spec Code)</div>
+          <div class="code-val" id="productCodeDisplay">SLWD-2B-WHITE-CLEAR-N-L0</div>
+        </div>
+        <button class="tool-btn" onclick="copyProductCode()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="lblCopy">คัดลอกรหัส</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Controls Panel -->
+    <div class="controls-panel">
+      <!-- Price Summary -->
+      <div class="price-card">
+        <div class="price-info">
+          <div class="label" id="lblPriceEst">ประมาณการราคา (Estimated Price)</div>
+          <div class="amount" id="priceDisplay">฿ 14,500</div>
+        </div>
+        <button class="btn-quote" onclick="openQuoteModal()" id="btnQuote">ขอใบเสนอราคา</button>
+      </div>
+
+      <!-- Section 1: Panels Count -->
+      <div class="option-group">
+        <div class="option-title"><span id="lblSecPanels">1. จำนวนบานประตู/หน้าต่าง</span> <span id="valPanels">2 บาน</span></div>
+        <div class="swatch-grid" id="gridPanels"></div>
+      </div>
+
+      <!-- Section 2: Aluminum Color -->
+      <div class="option-group">
+        <div class="option-title"><span id="lblSecAlu">2. สีอลูมิเนียม (Aluminum Finish)</span> <span id="valAlu">ขาว (White)</span></div>
+        <div class="swatch-grid" id="gridAlu"></div>
+      </div>
+
+      <!-- Section 3: Glass Color -->
+      <div class="option-group">
+        <div class="option-title"><span id="lblSecGlass">3. สีกระจก (Glass Tint)</span> <span id="valGlass">ใส (Clear)</span></div>
+        <div class="swatch-grid" id="gridGlass"></div>
+      </div>
+
+      <div class="option-group">
+        <div class="option-title"><span>ดูดสีจากรูป (Photo Color Picker)</span> <span id="pickerTargetLabel">กำลังใช้กับอลูมิเนียม</span></div>
+        <div class="picker-panel">
+          <div class="picker-targets">
+            <button class="picker-target-btn active" id="pickerTargetAlu" onclick="setColorPickerTarget('aluColor')">ใช้กับอลูมิเนียม</button>
+            <button class="picker-target-btn" id="pickerTargetGlass" onclick="setColorPickerTarget('glassColor')">ใช้กับกระจก</button>
+          </div>
+          <div class="picker-actions">
+            <button class="picker-upload-btn" onclick="triggerColorImageUpload()">อัปโหลดรูปเพื่อดูดสี</button>
+            <input type="file" id="colorImageInput" accept="image/*" onchange="handleColorImageUpload(event)" style="display:none;">
+          </div>
+          <div class="picker-preview-wrap">
+            <canvas id="colorPickerCanvas" class="picker-preview" width="360" height="170"></canvas>
+          </div>
+          <div class="picker-meta">
+            <div class="picker-chip">
+              <span class="picker-chip-swatch" id="pickedColorSwatch"></span>
+              <span id="pickedColorCode">#64748B</span>
+            </div>
+            <span id="pickedColorTargetText">คลิกที่ภาพเพื่อใช้สีกับอลูมิเนียม</span>
+          </div>
+          <div class="picker-help">อัปโหลดรูป แล้วคลิกตำแหน่งสีที่ต้องการ ระบบจะสร้างตัวเลือกสีแบบกำหนดเองให้ทันที</div>
+        </div>
+      </div>
+
+      <!-- Section 4: Insect Screen -->
+      <div class="option-group">
+        <div class="option-title"><span id="lblSecScreen">4. มุ้งลวดกันแมลง (Insect Screen)</span> <span id="valScreen">ใส่ (N)</span></div>
+        <div class="swatch-grid" id="gridScreen"></div>
+      </div>
+
+      <!-- Section 5: Grill Pattern -->
+      <div class="option-group">
+        <div class="option-title"><span id="lblSecPattern">5. ลายกระจก/ตะแกรง (Grill Pattern)</span> <span id="valPattern">L0 (บานเรียบ)</span></div>
+        <div class="swatch-grid" id="gridPattern"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Quote & Spec Sheet -->
+<div class="modal-backdrop" id="quoteModal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeQuoteModal()">✕</button>
+    <div class="modal-title" id="mTitle">สรุปรายการสเปกอลูมิเนียม & ขอใบเสนอราคา</div>
+    <p style="font-size:12px; color:var(--text-muted);" id="mSub">สรุปรายการรหัสสินค้าและองค์ประกอบตามมาตรฐานการติดตั้ง</p>
+
+    <table class="summary-table">
+      <tr><td id="mLabelCode">รหัสสินค้า (Product Code)</td><td id="mCodeVal" style="font-family:monospace; color:var(--gold); font-weight:700;">-</td></tr>
+      <tr><td id="mLabelType">ประเภทผลิตภัณฑ์</td><td id="mType">-</td></tr>
+      <tr><td id="mLabelPanels">จำนวนบาน</td><td id="mPanels">-</td></tr>
+      <tr><td id="mLabelAlu">สีอลูมิเนียม</td><td id="mAlu">-</td></tr>
+      <tr><td id="mLabelGlass">สีกระจก</td><td id="mGlass">-</td></tr>
+      <tr><td id="mLabelScreen">มุ้งลวดกันแมลง</td><td id="mScreen">-</td></tr>
+      <tr><td id="mLabelPattern">รูปแบบลายกระจก</td><td id="mPattern">-</td></tr>
+      <tr><td id="mLabelPrice">ประมาณการราคารวม</td><td id="mPrice" style="font-size:16px; font-weight:800;">-</td></tr>
+    </table>
+
+    <div class="form-group">
+      <label id="lblClientName">ชื่อผู้ติดต่อ / ชื่อโครงการ</label>
+      <input type="text" class="form-input" id="clientName" placeholder="เช่น คุณสมชาย (โครงการ Villa Rama 9)">
+    </div>
+    <div class="form-group">
+      <label id="lblClientContact">เบอร์โทรศัพท์ / อีเมล</label>
+      <input type="text" class="form-input" id="clientPhone" placeholder="081-XXX-XXXX / client@email.com">
+    </div>
+
+    <button class="btn-quote" style="width:100%; text-align:center;" onclick="submitQuote()" id="btnSubmitQuote">ยืนยันขอใบเสนอราคา & ออก PDF สเปก</button>
+  </div>
+</div>
+
+<script>
+// State Management
+const state = {
+  lang: 'TH',
+  type: 'SLWD', // 'SLWD' or 'SLD'
+  panels: 2,   // 2, 3, or 4 for SLWD; 2, 4 for SLD
+  aluColor: 'white', // 'white' or 'black'
+  glassColor: 'clear', // 'clear', 'tea', 'green', 'frosted'
+  screen: 'N', // 'N' (ใส่) or 'X' (ไม่ใส่)
+  pattern: 'L0', // SLWD: L0, L1, L2, L16; SLD: L0, L2, L3, L4, L5, L6, L8
+  colorPickerTarget: 'aluColor',
+  isOpen: false,
+  autoRotate: false,
+  timeOfDay: 'noon' // 'morning', 'noon', 'sunset', 'night'
+};
+
+
+// Supabase Cloud Integration
+const SUPABASE_URL = "https://byxsxnforlgculjgtghn.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ5eHN4bmZvcmxnY3Vsamd0Z2huIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ2OTcwODksImV4cCI6MjEwMDI3MzA4OX0.VDWZUZpK1xoEC-UFwyJZpDCBSryz3hArjaqpdLCfUv0";
+let supabaseClient = null;
+
+try {
+  if (window.supabase) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    console.log("⚡ Supabase Client Initialized");
+  }
+} catch (err) {
+  console.warn("Supabase initialization skipped:", err);
+}
+
+async function loadPatternsFromSupabase() {
+  if (!supabaseClient) return;
+  try {
+    const { data: dbPatterns, error } = await supabaseClient.from('patterns').select('*');
+    if (!error && dbPatterns && dbPatterns.length > 0) {
+      const slwd = dbPatterns.filter(p => p.type === 'SLWD').map(p => ({ id: p.pattern_id || p.id, label: p.label || p.pattern_id }));
+      const sld = dbPatterns.filter(p => p.type === 'SLD').map(p => ({ id: p.pattern_id || p.id, label: p.label || p.pattern_id }));
+      
+      if (slwd.length > 0) data.slwdPatterns = slwd;
+      if (sld.length > 0) data.sldPatterns = sld;
+      
+      renderSwatches();
+      render3DScene();
+      console.log("✨ Synchronized patterns dynamically from Supabase Cloud!");
+    }
+  } catch (err) {
+    console.log("Supabase patterns sync note:", err.message);
+  }
+}
+
+// 3D Camera & Scene State (Self-contained, 100% reliable offline)
+const camState = {
+  rotY: -0.35, // Angle view showing 3D depth immediately
+  rotX: 0.12,
+  zoom: 1.0,
+  fitZoom: 1.0,
+  fitOffsetX: 0,
+  fitOffsetY: 0,
+  isDragging: false,
+  lastMouseX: 0,
+  lastMouseY: 0,
+  slideAnim: 0 // 0 = Closed, 1 = Open
+};
+
+// Bilingual Dictionary
+const dict = {
+  TH: {
+    taglineSub: "ระบบจำลองสเปกหน้าต่าง SLWD & ประตู SLD แบบ 3D สามมิติ (Standalone 3D Engine)",
+    lblTypeSLWD: "หน้าต่าง SLWD (Window)",
+    lblTypeSLD: "ประตู SLD (Door)",
+    lblSlideOpen: "ทดสอบเลื่อนบาน",
+    lblSlideClose: "ปิดบานเลื่อน",
+    lblRotate3D: "หมุน 360°",
+    lblResetCam: "รีเซ็ตมุมมอง",
+    lbl3DHint: "คลิกลากเมาส์เพื่อหมุนมุมมอง 3D 360° | สโครลเมาส์เพื่อซูม",
+    lblProductCodeTitle: "รหัสสินค้ามาตรฐาน 3D (Product Spec Code)",
+    lblCopy: "คัดลอกรหัส",
+    lblPriceEst: "ประมาณการราคา (Estimated Price)",
+    btnQuote: "ขอใบเสนอราคา",
+    lblSecPanels: "1. จำนวนบานประตู/หน้าต่าง",
+    lblSecAlu: "2. สีอลูมิเนียม (Aluminum Finish)",
+    lblSecGlass: "3. สีกระจก (Glass Tint)",
+    lblSecScreen: "4. มุ้งลวดกันแมลง (Insect Screen)",
+    lblSecPattern: "5. ลายกระจก/ตะแกรง (Grill Pattern)",
+    mTitle: "สรุปรายการสเปกอลูมิเนียม & ขอใบเสนอราคา",
+    mSub: "สรุปรายการรหัสสินค้าและองค์ประกอบตามมาตรฐานการติดตั้ง"
+  },
+  ENG: {
+    taglineSub: "SLWD Window & SLD Door 3D Spec Simulator (Standalone 3D Engine)",
+    lblTypeSLWD: "SLWD Window",
+    lblTypeSLD: "SLD Door",
+    lblSlideOpen: "Test Sliding",
+    lblSlideClose: "Close Sliding",
+    lblRotate3D: "Rotate 360°",
+    lblResetCam: "Reset View",
+    lbl3DHint: "Click & drag to rotate 3D view | Scroll to zoom",
+    lblProductCodeTitle: "3D Product Spec Code",
+    lblCopy: "Copy Code",
+    lblPriceEst: "Estimated Price",
+    btnQuote: "Request Quote",
+    lblSecPanels: "1. Number of Panels",
+    lblSecAlu: "2. Aluminum Finish",
+    lblSecGlass: "3. Glass Tint",
+    lblSecScreen: "4. Insect Screen",
+    lblSecPattern: "5. Grill Pattern",
+    mTitle: "Aluminum Spec Summary & Request Quote",
+    mSub: "Product spec code summary and installation components"
+  }
+};
+
+const data = {
+      aluColors: [
+    { id: 'white', label: { TH: 'ขาว RAL 9010/9016', ENG: 'White RAL 9010/9016' }, hex: '#f4f4ec', frameHex: '#f4f4ec', borderHex: '#b8c2cc', topHex: '#f6f6f6', sideHex: '#dde4ea' },
+    { id: 'black', label: { TH: 'ดำ RAL 9005', ENG: 'Black RAL 9005' }, hex: '#0a0a0a', frameHex: '#0a0a0a', borderHex: '#2f343b', topHex: '#1b1f24', sideHex: '#050608' }
+  ],
+  glassColors: [
+    { id: 'clear', label: { TH: 'ใส (Clear)', ENG: 'Clear' }, hex: '#EAF8FF', fill: 'rgba(234, 248, 255, 0.34)', stroke: 'rgba(234, 248, 255, 0.88)' },
+    { id: 'tea', label: { TH: 'ชาดำ (Dark Grey / Smoke)', ENG: 'Dark Grey / Smoke' }, hex: '#3F464D', fill: 'rgba(63, 70, 77, 0.68)', stroke: 'rgba(160, 170, 180, 0.52)' },
+    { id: 'green', label: { TH: 'เขียว (Green Tint)', ENG: 'Green Tint' }, hex: '#7FAF8C', fill: 'rgba(127, 175, 140, 0.42)', stroke: 'rgba(170, 214, 180, 0.62)' },
+    { id: 'frosted', label: { TH: 'ฝ้า (Frosted)', ENG: 'Frosted' }, hex: '#E6E6E6', fill: 'rgba(230, 230, 230, 0.82)', stroke: 'rgba(245, 245, 245, 0.92)' }
+  ],
+  screens: [
+    { id: 'N', label: { TH: 'ใส่ (N)', ENG: 'Included (N)' } },
+    { id: 'X', label: { TH: 'ไม่ใส่ (X)', ENG: 'Excluded (X)' } }
+  ],
+  slwdPatterns: [
+    { id: 'L0', label: 'L0 (เรียบ)' },
+    { id: 'L1', label: 'L1 (แบ่งกลาง)' },
+    { id: 'L2', label: 'L2 (4 ช่อง)' },
+    { id: 'L16', label: 'L16 (16 ช่อง)' }
+  ],
+  sldPatterns: [
+    { id: 'L0', label: 'L0 (เรียบ)' },
+    { id: 'L2', label: 'L2 (แบ่งคาด)' },
+    { id: 'L3', label: 'L3 (6 ช่อง)' },
+    { id: 'L4', label: 'L4 (4 แถบ)' },
+    { id: 'L5', label: 'L5 (Cross Modern)' },
+    { id: 'L6', label: 'L6 (ทึบล่าง)' },
+    { id: 'L8', label: 'L8 (8 ช่อง)' }
+  ]
+};
+
+const colorPickerState = {
+  image: null,
+  imageRect: null,
+  pickedHex: '#64748B'
+};
+
+function clamp(num, min, max) {
+  return Math.min(max, Math.max(min, num));
+}
+
+function componentToHex(value) {
+  return Math.round(clamp(value, 0, 255)).toString(16).padStart(2, '0');
+}
+
+function rgbToHex(r, g, b) {
+  return `#${componentToHex(r)}${componentToHex(g)}${componentToHex(b)}`.toUpperCase();
+}
+
+function hexToRgb(hex) {
+  const safeHex = hex.replace('#', '');
+  const full = safeHex.length === 3 ? safeHex.split('').map(ch => ch + ch).join('') : safeHex;
+  return {
+    r: parseInt(full.slice(0, 2), 16),
+    g: parseInt(full.slice(2, 4), 16),
+    b: parseInt(full.slice(4, 6), 16)
+  };
+}
+
+function mixRgb(rgb, target, amount) {
+  return {
+    r: rgb.r + (target.r - rgb.r) * amount,
+    g: rgb.g + (target.g - rgb.g) * amount,
+    b: rgb.b + (target.b - rgb.b) * amount
+  };
+}
+
+function rgbaString(rgb, alpha) {
+  return `rgba(${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)}, ${alpha})`;
+}
+
+function buildCustomAluOption(hex) {
+  const base = hexToRgb(hex);
+  const top = mixRgb(base, { r: 255, g: 255, b: 255 }, 0.14);
+  const side = mixRgb(base, { r: 30, g: 41, b: 59 }, 0.22);
+  const border = mixRgb(base, { r: 148, g: 163, b: 184 }, 0.28);
+  return {
+    id: 'custom_alu',
+    label: { TH: `กำหนดเอง ${hex}`, ENG: `Custom ${hex}` },
+    hex,
+    frameHex: hex,
+    borderHex: rgbToHex(border.r, border.g, border.b),
+    topHex: rgbToHex(top.r, top.g, top.b),
+    sideHex: rgbToHex(side.r, side.g, side.b)
+  };
+}
+
+function buildCustomGlassOption(hex) {
+  const base = hexToRgb(hex);
+  const stroke = mixRgb(base, { r: 255, g: 255, b: 255 }, 0.25);
+  return {
+    id: 'custom_glass',
+    label: { TH: `กำหนดเอง ${hex}`, ENG: `Custom ${hex}` },
+    hex,
+    fill: rgbaString(base, 0.42),
+    stroke: rgbaString(stroke, 0.86)
+  };
+}
+
+function upsertCustomOption(list, option) {
+  const idx = list.findIndex(item => item.id === option.id);
+  if (idx >= 0) {
+    list[idx] = option;
+  } else {
+    list.push(option);
+  }
+}
+
+function syncColorPickerUI() {
+  const targetIsAlu = state.colorPickerTarget === 'aluColor';
+  const swatch = document.getElementById('pickedColorSwatch');
+  const code = document.getElementById('pickedColorCode');
+  const targetText = document.getElementById('pickedColorTargetText');
+  const targetLabel = document.getElementById('pickerTargetLabel');
+  const btnAlu = document.getElementById('pickerTargetAlu');
+  const btnGlass = document.getElementById('pickerTargetGlass');
+  if (swatch) swatch.style.background = colorPickerState.pickedHex;
+  if (code) code.textContent = colorPickerState.pickedHex;
+  if (targetText) targetText.textContent = targetIsAlu ? 'คลิกที่ภาพเพื่อใช้สีกับอลูมิเนียม' : 'คลิกที่ภาพเพื่อใช้สีกับกระจก';
+  if (targetLabel) targetLabel.textContent = targetIsAlu ? 'กำลังใช้กับอลูมิเนียม' : 'กำลังใช้กับกระจก';
+  if (btnAlu) btnAlu.classList.toggle('active', targetIsAlu);
+  if (btnGlass) btnGlass.classList.toggle('active', !targetIsAlu);
+}
+
+function setColorPickerTarget(target) {
+  state.colorPickerTarget = target;
+  syncColorPickerUI();
+}
+
+function triggerColorImageUpload() {
+  const input = document.getElementById('colorImageInput');
+  if (input) input.click();
+}
+
+function drawColorPickerPlaceholder() {
+  const canvas = document.getElementById('colorPickerCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  grad.addColorStop(0, '#111827');
+  grad.addColorStop(1, '#1f2937');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.font = '600 14px Prompt, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('อัปโหลดรูป แล้วคลิกเลือกสี', canvas.width / 2, canvas.height / 2 - 4);
+  ctx.fillStyle = 'rgba(148,163,184,0.9)';
+  ctx.font = '12px Prompt, sans-serif';
+  ctx.fillText('Upload a photo, then click to sample a color', canvas.width / 2, canvas.height / 2 + 18);
+}
+
+function drawColorPickerImage() {
+  const canvas = document.getElementById('colorPickerCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!colorPickerState.image) {
+    drawColorPickerPlaceholder();
+    return;
+  }
+
+  const img = colorPickerState.image;
+  const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+  const drawW = img.width * scale;
+  const drawH = img.height * scale;
+  const dx = (canvas.width - drawW) / 2;
+  const dy = (canvas.height - drawH) / 2;
+  colorPickerState.imageRect = { dx, dy, drawW, drawH, scale };
+  ctx.drawImage(img, dx, dy, drawW, drawH);
+}
+
+function handleColorImageUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      colorPickerState.image = img;
+      drawColorPickerImage();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function applyPickedColor(hex) {
+  colorPickerState.pickedHex = hex;
+  if (state.colorPickerTarget === 'aluColor') {
+    upsertCustomOption(data.aluColors, buildCustomAluOption(hex));
+    state.aluColor = 'custom_alu';
+  } else {
+    upsertCustomOption(data.glassColors, buildCustomGlassOption(hex));
+    state.glassColor = 'custom_glass';
+  }
+  syncColorPickerUI();
+  renderSwatches();
+  updateLabels();
+  updateProductCode();
+  calculatePrice();
+  render3DScene();
+}
+
+function pickColorFromImage(event) {
+  const canvas = document.getElementById('colorPickerCanvas');
+  if (!canvas || !colorPickerState.image || !colorPickerState.imageRect) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (event.clientY - rect.top) * (canvas.height / rect.height);
+  const { dx, dy, drawW, drawH } = colorPickerState.imageRect;
+  if (x < dx || x > dx + drawW || y < dy || y > dy + drawH) return;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const pixel = ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
+  applyPickedColor(rgbToHex(pixel[0], pixel[1], pixel[2]));
+}
+
+// Web Audio API Sound Effects
+function playSound(type) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (type === 'click') {
+      osc.frequency.setValueAtTime(480, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1150, ctx.currentTime + 0.03);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.03);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.03);
+    } else if (type === 'latch') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(160, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.1);
+    }
+  } catch(e) {}
+}
+
+// -------------------------------------------------------------
+// STANDALONE 3D PROJECTION ENGINE (Enhanced 3D Architecture)
+// -------------------------------------------------------------
+let ctx3D;
+let engineStarted = false;
+let canvasInitialized = false;
+
+function init3DCCanvas() {
+  if (canvasInitialized) {
+    render3DScene();
+    return;
+  }
+
+  const holder = document.getElementById('viewportHolder');
+  const canvas = document.getElementById('canvas3D');
+  if (!holder || !canvas) return;
+
+  canvasInitialized = true;
+
+  ctx3D = canvas.getContext('2d');
+
+  const resizeCanvas = () => {
+    if (!ctx3D) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = holder.getBoundingClientRect();
+    const w = rect.width || holder.clientWidth || 800;
+    const h = rect.height || holder.clientHeight || 600;
+
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+
+    if (ctx3D.setTransform) {
+      ctx3D.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    render3DScene();
+  };
+
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  // Mouse Interaction Events for 360° Orbiting
+  holder.addEventListener('mousedown', (e) => {
+    camState.isDragging = true;
+    camState.lastMouseX = e.clientX;
+    camState.lastMouseY = e.clientY;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!camState.isDragging) return;
+    const dx = e.clientX - camState.lastMouseX;
+    const dy = e.clientY - camState.lastMouseY;
+    camState.rotY += dx * 0.008;
+    camState.rotX += dy * 0.008;
+    camState.rotX = Math.max(-0.6, Math.min(0.6, camState.rotX));
+    camState.lastMouseX = e.clientX;
+    camState.lastMouseY = e.clientY;
+    render3DScene();
+  });
+
+  window.addEventListener('mouseup', () => { camState.isDragging = false; });
+
+  holder.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    camState.zoom += e.deltaY * -0.0015;
+    camState.zoom = Math.max(0.6, Math.min(2.0, camState.zoom));
+    render3DScene();
+  });
+
+  // Touch Support
+  holder.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      camState.isDragging = true;
+      camState.lastMouseX = e.touches[0].clientX;
+      camState.lastMouseY = e.touches[0].clientY;
+    }
+  });
+
+  holder.addEventListener('touchmove', (e) => {
+    if (camState.isDragging && e.touches.length === 1) {
+      const dx = e.touches[0].clientX - camState.lastMouseX;
+      const dy = e.touches[0].clientY - camState.lastMouseY;
+      camState.rotY += dx * 0.008;
+      camState.rotX += dy * 0.008;
+      camState.lastMouseX = e.touches[0].clientX;
+      camState.lastMouseY = e.touches[0].clientY;
+      render3DScene();
+    }
+  });
+
+  holder.addEventListener('touchend', () => { camState.isDragging = false; });
+
+  // Animation Loop
+  requestAnimationFrame(gameLoop3D);
+}
+
+function gameLoop3D() {
+  let needsRender = false;
+  if (state.autoRotate) {
+    camState.rotY += 0.012;
+    needsRender = true;
+  }
+  
+  // Smooth sliding animation
+  const targetSlide = state.isOpen ? 1 : 0;
+  if (Math.abs(camState.slideAnim - targetSlide) > 0.005) {
+    camState.slideAnim += (targetSlide - camState.slideAnim) * 0.12;
+    needsRender = true;
+  } else if (camState.slideAnim !== targetSlide) {
+    camState.slideAnim = targetSlide;
+    needsRender = true;
+  }
+
+  if (needsRender) {
+    render3DScene();
+  }
+
+  requestAnimationFrame(gameLoop3D);
+}
+
+
+// Procedural Wood Grain & Metallic Shading Generator
+const aluPatternsCache = {};
+
+function getAluSurfaceStyle(aluObj, p1, p2, isWood = false, isTop = false, isSide = false) {
+  const ctx = ctx3D;
+  const dx = p2.px - p1.px;
+  const dy = p2.py - p1.py;
+  const len = Math.sqrt(dx * dx + dy * dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+
+  if (aluObj.id === 'polish_silver') {
+    const grad = ctx.createLinearGradient(p1.px, p1.py, p2.px, p2.py);
+    grad.addColorStop(0, '#f8fafc');
+    grad.addColorStop(0.3, '#cbd5e1');
+    grad.addColorStop(0.6, '#e2e8f0');
+    grad.addColorStop(1, '#94a3b8');
+    return grad;
+  }
+
+  if (aluObj.id.includes('crea') || aluObj.id === 'teak' || aluObj.id === 'chestnut' || aluObj.id === 'turin_pine') {
+    const grad = ctx.createLinearGradient(p1.px, p1.py, p2.px, p2.py);
+    const base = aluObj.frameHex;
+    const dark = aluObj.borderHex;
+    const light = aluObj.topHex;
+    grad.addColorStop(0, base);
+    grad.addColorStop(0.25, light);
+    grad.addColorStop(0.5, base);
+    grad.addColorStop(0.75, dark);
+    grad.addColorStop(1, base);
+    return grad;
+  }
+
+  if (isTop) return aluObj.topHex || '#ffffff';
+  if (isSide) return aluObj.sideHex || '#1e293b';
+  const metalGrad = ctx.createLinearGradient(
+    p1.px - nx * 18, p1.py - ny * 18,
+    p2.px + nx * 18, p2.py + ny * 18
+  );
+  metalGrad.addColorStop(0, aluObj.borderHex || aluObj.frameHex);
+  metalGrad.addColorStop(0.18, aluObj.topHex || aluObj.frameHex);
+  metalGrad.addColorStop(0.4, aluObj.frameHex);
+  metalGrad.addColorStop(0.62, aluObj.topHex || aluObj.frameHex);
+  metalGrad.addColorStop(0.84, aluObj.sideHex || aluObj.frameHex);
+  metalGrad.addColorStop(1, aluObj.borderHex || aluObj.frameHex);
+  return metalGrad;
+}
+
+// 3D Point Projection Helper
+function project3DWithZoom(x, y, z, cx, cy, zoomFactor, offsetX = 0, offsetY = 0) {
+  // Rotate around Y
+  const cosY = Math.cos(camState.rotY);
+  const sinY = Math.sin(camState.rotY);
+  let x1 = x * cosY - z * sinY;
+  let z1 = z * cosY + x * sinY;
+
+  // Rotate around X
+  const cosX = Math.cos(camState.rotX);
+  const sinX = Math.sin(camState.rotX);
+  let y2 = y * cosX - z1 * sinX;
+  let z2 = z1 * cosX + y * sinX;
+
+  // Perspective scaling
+  const fov = 700 * zoomFactor;
+  const dist = 900 + z2;
+  const scale = fov / dist;
+
+  return {
+    px: cx + offsetX + x1 * scale,
+    py: cy + offsetY + y2 * scale,
+    z: z2
+  };
+}
+
+function project3D(x, y, z, cx, cy) {
+  return project3DWithZoom(
+    x,
+    y,
+    z,
+    cx,
+    cy,
+    camState.zoom * (camState.fitZoom || 1),
+    camState.fitOffsetX || 0,
+    camState.fitOffsetY || 0
+  );
+}
+
+function getProjectedBounds(points, cx, cy, zoomFactor) {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  points.forEach(([x, y, z]) => {
+    const p = project3DWithZoom(x, y, z, cx, cy, zoomFactor, 0, 0);
+    minX = Math.min(minX, p.px);
+    minY = Math.min(minY, p.py);
+    maxX = Math.max(maxX, p.px);
+    maxY = Math.max(maxY, p.py);
+  });
+
+  return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
+}
+
+function updateSceneFit(w, h, frameW, frameH, frameD) {
+  const cx = w / 2;
+  const cy = h / 2;
+  const pad = 36;
+  const hw = frameW / 2 + 22;
+  const hh = frameH / 2 + 22;
+  const hd = frameD / 2 + 24;
+  const fitPoints = [
+    [-hw, -hh, -hd], [hw, -hh, -hd], [hw, hh, -hd], [-hw, hh, -hd],
+    [-hw, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [-hw, hh, hd]
+  ];
+
+  const baseBounds = getProjectedBounds(fitPoints, cx, cy, camState.zoom);
+  const availableWidth = Math.max(1, w - pad * 2);
+  const availableHeight = Math.max(1, h - pad * 2);
+  const fitScale = Math.min(availableWidth / baseBounds.width, availableHeight / baseBounds.height);
+
+  camState.fitZoom = Math.max(0.55, Math.min(1.25, fitScale));
+
+  const fittedBounds = getProjectedBounds(fitPoints, cx, cy, camState.zoom * camState.fitZoom);
+  camState.fitOffsetX = cx - ((fittedBounds.minX + fittedBounds.maxX) / 2);
+  camState.fitOffsetY = cy - ((fittedBounds.minY + fittedBounds.maxY) / 2);
+}
+
+function drawProjectedQuad(points, fillStyle, strokeStyle = null, lineWidth = 1) {
+  ctx3D.beginPath();
+  ctx3D.moveTo(points[0].px, points[0].py);
+  for (let i = 1; i < points.length; i++) {
+    ctx3D.lineTo(points[i].px, points[i].py);
+  }
+  ctx3D.closePath();
+  if (fillStyle) {
+    ctx3D.fillStyle = fillStyle;
+    ctx3D.fill();
+  }
+  if (strokeStyle) {
+    ctx3D.strokeStyle = strokeStyle;
+    ctx3D.lineWidth = lineWidth;
+    ctx3D.stroke();
+  }
+}
+
+// Draw Full 6-Face 3D Box Mesh with Shading
+function draw3DBox(x, y, z, w, h, d, fillColor, strokeColor, faceLighting = {}) {
+  const hw = w / 2, hh = h / 2, hd = d / 2;
+  const cx = ctx3D.canvas.width / 2;
+  const cy = ctx3D.canvas.height / 2;
+
+  // 8 vertices
+  const v = [
+    project3D(x - hw, y - hh, z - hd, cx, cy), // 0: Top-Left-Front
+    project3D(x + hw, y - hh, z - hd, cx, cy), // 1: Top-Right-Front
+    project3D(x + hw, y + hh, z - hd, cx, cy), // 2: Bottom-Right-Front
+    project3D(x - hw, y + hh, z - hd, cx, cy), // 3: Bottom-Left-Front
+    project3D(x - hw, y - hh, z + hd, cx, cy), // 4: Top-Left-Back
+    project3D(x + hw, y - hh, z + hd, cx, cy), // 5: Top-Right-Back
+    project3D(x + hw, y + hh, z + hd, cx, cy), // 6: Bottom-Right-Back
+    project3D(x - hw, y + hh, z + hd, cx, cy)  // 7: Bottom-Left-Back
+  ];
+
+  const drawQuad = (indices, fill, stroke) => {
+    ctx3D.beginPath();
+    ctx3D.moveTo(v[indices[0]].px, v[indices[0]].py);
+    ctx3D.lineTo(v[indices[1]].px, v[indices[1]].py);
+    ctx3D.lineTo(v[indices[2]].px, v[indices[2]].py);
+    ctx3D.lineTo(v[indices[3]].px, v[indices[3]].py);
+    ctx3D.closePath();
+    if (fill && fill !== 'none') {
+      ctx3D.fillStyle = fill;
+      ctx3D.fill();
+    }
+    if (stroke && stroke !== 'none') {
+      ctx3D.strokeStyle = stroke;
+      ctx3D.lineWidth = 1;
+      ctx3D.stroke();
+    }
+  };
+
+  // Back Face
+  drawQuad([4, 5, 6, 7], faceLighting.back || fillColor, strokeColor);
+
+  // Left Face (visible when viewing from left)
+  if (camState.rotY > 0.01) {
+    drawQuad([4, 0, 3, 7], faceLighting.left || 'rgba(0,0,0,0.22)', strokeColor);
+  }
+
+  // Right Face (visible when viewing from right)
+  if (camState.rotY < -0.01) {
+    drawQuad([1, 5, 6, 2], faceLighting.right || 'rgba(0,0,0,0.35)', strokeColor);
+  }
+
+  // Bottom Face (visible when viewing from below)
+  if (camState.rotX < -0.01) {
+    drawQuad([3, 2, 6, 7], faceLighting.bottom || 'rgba(0,0,0,0.4)', strokeColor);
+  }
+
+  // Top Face (visible when viewing from above)
+  if (camState.rotX > 0.01) {
+    drawQuad([4, 5, 1, 0], faceLighting.top || 'rgba(255,255,255,0.18)', strokeColor);
+  }
+
+  // Front Face with Metallic / Wood Surface Gradient
+  let frontStyle = fillColor;
+  const aluObj = data.aluColors.find(c => c.id === state.aluColor) || data.aluColors[0];
+  if (fillColor === aluObj.frameHex || fillColor === aluObj.hex) {
+    frontStyle = getAluSurfaceStyle(aluObj, v[0], v[2]);
+  }
+  drawQuad([0, 1, 2, 3], frontStyle, strokeColor);
+}
+
+// Render Complete 3D Visualizer Scene
+function render3DScene() {
+  if (!ctx3D) return;
+
+  const holder = document.getElementById('viewportHolder');
+  const w = holder ? (holder.clientWidth || 800) : 800;
+  const h = holder ? (holder.clientHeight || 600) : 600;
+  ctx3D.clearRect(0, 0, w, h);
+
+  const isWindow = state.type === 'SLWD';
+  const aluObj = data.aluColors.find(c => c.id === state.aluColor) || data.aluColors[0];
+  const glassObj = data.glassColors.find(g => g.id === state.glassColor);
+
+  const frameW = isWindow ? 440 : 420;
+  const frameH = isWindow ? 320 : 440;
+  const frameD = 48; // 3D Extrusion Depth
+  const frameT = 26; // Frame profile thickness
+  updateSceneFit(w, h, frameW, frameH, frameD);
+
+  // 4D Time-of-Day Lighting Presets
+  const tod = state.timeOfDay || 'noon';
+  let envBgColor = '#0f172a';
+  let skyGlowColor = 'rgba(255, 255, 255, 0.35)';
+  let shadowAlpha = 0.65;
+  let shadowOffsetX = 0;
+
+  if (tod === 'morning') {
+    envBgColor = '#1e1b2e';
+    skyGlowColor = 'rgba(253, 186, 116, 0.45)';
+    shadowAlpha = 0.55;
+    shadowOffsetX = -40;
+  } else if (tod === 'sunset') {
+    envBgColor = '#2e1810';
+    skyGlowColor = 'rgba(249, 115, 22, 0.5)';
+    shadowAlpha = 0.6;
+    shadowOffsetX = 50;
+  } else if (tod === 'night') {
+    envBgColor = '#050811';
+    skyGlowColor = 'rgba(56, 189, 248, 0.2)';
+    shadowAlpha = 0.8;
+    shadowOffsetX = 0;
+  }
+
+  // 1. Wall Backdrop & Floor Shadow (4D Dynamic Shadow Shift)
+  const cx = w / 2;
+  const cy = h / 2;
+  const wallGrad = ctx3D.createLinearGradient(0, 0, 0, h);
+  wallGrad.addColorStop(0, 'rgba(255,255,255,0.05)');
+  wallGrad.addColorStop(0.48, 'rgba(255,255,255,0.015)');
+  wallGrad.addColorStop(1, 'rgba(0,0,0,0.2)');
+  ctx3D.fillStyle = wallGrad;
+  ctx3D.fillRect(0, 0, w, h);
+
+  const skyGlow = ctx3D.createRadialGradient(cx, h * 0.18, 20, cx, h * 0.18, w * 0.55);
+  skyGlow.addColorStop(0, skyGlowColor);
+  skyGlow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx3D.fillStyle = skyGlow;
+  ctx3D.fillRect(0, 0, w, h);
+
+  const baseCenter = project3D(shadowOffsetX, frameH / 2 + 10, 0, cx, cy);
+  const shadowGrad = ctx3D.createRadialGradient(baseCenter.px, baseCenter.py, 10, baseCenter.px, baseCenter.py, frameW * 0.75 * camState.zoom);
+  shadowGrad.addColorStop(0, `rgba(0, 0, 0, ${shadowAlpha})`);
+  shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx3D.fillStyle = shadowGrad;
+  ctx3D.beginPath();
+  ctx3D.ellipse(baseCenter.px, baseCenter.py, frameW * 0.65 * camState.zoom, 22 * camState.zoom, 0, 0, Math.PI * 2);
+  ctx3D.fill();
+
+  ctx3D.beginPath();
+  ctx3D.ellipse(baseCenter.px, baseCenter.py - 2, frameW * 0.42 * camState.zoom, 10 * camState.zoom, 0, 0, Math.PI * 2);
+  ctx3D.fillStyle = 'rgba(255,255,255,0.04)';
+  ctx3D.fill();
+
+  // Wall Opening background box
+  draw3DBox(0, 0, 40, frameW + 100, frameH + 80, 24, envBgColor, '#1e293b');
+  draw3DBox(0, 0, 30, frameW, frameH, 16, '#090d16', '#111827');
+
+  // 2. Outer Aluminum Frame (4 Rails forming hollow opening)
+  const faceLights = {
+    top: aluObj.topHex || 'rgba(255,255,255,0.2)',
+    right: aluObj.sideHex || 'rgba(0,0,0,0.3)',
+    left: aluObj.sideHex || 'rgba(0,0,0,0.2)'
+  };
+
+  // Top Frame Rail
+  draw3DBox(0, -frameH / 2 + frameT / 2, 0, frameW, frameT, frameD, aluObj.frameHex, aluObj.borderHex, faceLights);
+  // Bottom Frame Rail (Threshold)
+  draw3DBox(0, frameH / 2 - frameT / 2, 0, frameW, frameT, frameD, aluObj.frameHex, aluObj.borderHex, faceLights);
+  // Left Frame Stile
+  draw3DBox(-frameW / 2 + frameT / 2, 0, 0, frameT, frameH - 2 * frameT, frameD, aluObj.frameHex, aluObj.borderHex, faceLights);
+  // Right Frame Stile
+  draw3DBox(frameW / 2 - frameT / 2, 0, 0, frameT, frameH - 2 * frameT, frameD, aluObj.frameHex, aluObj.borderHex, faceLights);
+
+  // 3. Sliding Panels (Sashes) Setup
+  const numPanels = state.panels;
+  const innerWidth = frameW - 2 * frameT;
+  const innerHeight = frameH - 2 * frameT;
+
+  // Calculate panel dimensions
+  let panelW, panelOverlap = 16;
+  if (numPanels === 2) {
+    panelW = (innerWidth + panelOverlap) / 2;
+  } else if (numPanels === 3) {
+    panelW = (innerWidth + 2 * panelOverlap) / 3;
+  } else { // 4 panels
+    panelW = (innerWidth + 2 * panelOverlap) / 4;
+  }
+  const panelH = innerHeight + 6;
+  const sashT = 20; // Sash profile thickness
+  const sashD = 22; // Sash depth
+
+  // Define panel tracks & sliding offsets
+  const panelsData = [];
+  for (let i = 0; i < numPanels; i++) {
+    let homeX;
+    let trackZ; // Front track = -12, Rear track = 12
+
+    if (numPanels === 2) {
+      homeX = -innerWidth / 2 + panelW / 2 + i * (panelW - panelOverlap);
+      trackZ = (i === 0) ? -12 : 12;
+      // Slide panel 1 (Right) to the left behind panel 0
+      if (i === 1 && camState.slideAnim > 0) {
+        homeX -= (panelW - 24) * camState.slideAnim;
+      }
+    } else if (numPanels === 3) {
+      homeX = -innerWidth / 2 + panelW / 2 + i * (panelW - panelOverlap / 2);
+      trackZ = (i % 2 === 0) ? -12 : 12;
+      if (i > 0 && camState.slideAnim > 0) {
+        homeX -= (panelW - 30) * (i / 2) * camState.slideAnim;
+      }
+    } else { // 4 panels
+      homeX = -innerWidth / 2 + panelW / 2 + i * (panelW - panelOverlap / 2);
+      trackZ = (i === 0 || i === 3) ? -12 : 12;
+      // Center sashes slide outwards over outer fixed sashes
+      if (i === 1 && camState.slideAnim > 0) {
+        homeX -= (panelW - 28) * camState.slideAnim;
+      } else if (i === 2 && camState.slideAnim > 0) {
+        homeX += (panelW - 28) * camState.slideAnim;
+      }
+    }
+
+    panelsData.push({ id: i, px: homeX, pz: trackZ });
+  }
+
+  // Sort panels back-to-front by Z for proper 3D depth rendering
+  panelsData.sort((a, b) => b.pz - a.pz);
+
+  // Render each panel
+  panelsData.forEach(p => {
+    const px = p.px;
+    const pz = p.pz;
+
+    // A. 4-Piece Sash Frame (Hollow center)
+    // Top Sash Rail
+    draw3DBox(px, -panelH / 2 + sashT / 2, pz, panelW, sashT, sashD, aluObj.frameHex, aluObj.borderHex, faceLights);
+    // Bottom Sash Rail
+    draw3DBox(px, panelH / 2 - sashT / 2, pz, panelW, sashT, sashD, aluObj.frameHex, aluObj.borderHex, faceLights);
+    // Left Sash Stile
+    draw3DBox(px - panelW / 2 + sashT / 2, 0, pz, sashT, panelH - 2 * sashT, sashD, aluObj.frameHex, aluObj.borderHex, faceLights);
+    // Right Sash Stile
+    draw3DBox(px + panelW / 2 - sashT / 2, 0, pz, sashT, panelH - 2 * sashT, sashD, aluObj.frameHex, aluObj.borderHex, faceLights);
+
+    // B. Glass Pane
+    const glassW = panelW - 2 * sashT + 4;
+    const glassH = panelH - 2 * sashT + 4;
+    const glassZ = pz; // Centered inside sash depth
+
+    // Draw Glass Pane
+    draw3DBox(px, 0, glassZ, glassW, glassH, 4, glassObj.fill, glassObj.stroke);
+
+    // Use the true projected pane corners so overlays stay attached to the glass plane.
+    const paneHalfW = glassW / 2;
+    const paneHalfH = glassH / 2;
+    const glassSurfaceZ = glassZ - 2.2;
+    const glassTL = project3D(px - paneHalfW, -paneHalfH, glassSurfaceZ, cx, cy);
+    const glassTR = project3D(px + paneHalfW, -paneHalfH, glassSurfaceZ, cx, cy);
+    const glassBL = project3D(px - paneHalfW, paneHalfH, glassSurfaceZ, cx, cy);
+    const glassBR = project3D(px + paneHalfW, paneHalfH, glassSurfaceZ, cx, cy);
+    const glassQuad = [glassTL, glassTR, glassBR, glassBL];
+    const glassGrad = ctx3D.createLinearGradient(glassTL.px, glassTL.py, glassBR.px, glassBR.py);
+    glassGrad.addColorStop(0, 'rgba(255,255,255,0.18)');
+    glassGrad.addColorStop(0.26, 'rgba(255,255,255,0.05)');
+    glassGrad.addColorStop(0.6, 'rgba(255,255,255,0)');
+    glassGrad.addColorStop(1, 'rgba(255,255,255,0.1)');
+    drawProjectedQuad(glassQuad, glassGrad, 'rgba(255,255,255,0.08)', 1);
+
+    const lowerShade = ctx3D.createLinearGradient(glassBL.px, glassBL.py, glassTL.px, glassTL.py);
+    lowerShade.addColorStop(0, 'rgba(15,23,42,0.12)');
+    lowerShade.addColorStop(0.65, 'rgba(15,23,42,0.02)');
+    lowerShade.addColorStop(1, 'rgba(255,255,255,0)');
+    drawProjectedQuad(glassQuad, lowerShade);
+    ctx3D.beginPath();
+    ctx3D.moveTo(glassTL.px + (glassTR.px - glassTL.px) * 0.2, glassTL.py + (glassTR.py - glassTL.py) * 0.2);
+    ctx3D.lineTo(glassBL.px + (glassBR.px - glassBL.px) * 0.55, glassBL.py + (glassBR.py - glassBL.py) * 0.55);
+    ctx3D.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx3D.lineWidth = 3;
+    ctx3D.stroke();
+
+    // C. Professional 3D Insect Screen Mesh (Clipped Strictly Inside 3D Sash)
+    if (state.screen === 'N') {
+      const screenInsetX = 6;
+      const screenInsetY = 6;
+      const scrW = glassW - screenInsetX * 2;
+      const lerpPoint = (a, b, t) => ({
+        px: a.px + (b.px - a.px) * t,
+        py: a.py + (b.py - a.py) * t
+      });
+      const screenSurfaceZ = glassSurfaceZ;
+      const screenTL = project3D(px - paneHalfW + screenInsetX, -paneHalfH + screenInsetY, screenSurfaceZ, cx, cy);
+      const screenTR = project3D(px + paneHalfW - screenInsetX, -paneHalfH + screenInsetY, screenSurfaceZ, cx, cy);
+      const screenBL = project3D(px - paneHalfW + screenInsetX, paneHalfH - screenInsetY, screenSurfaceZ, cx, cy);
+      const screenBR = project3D(px + paneHalfW - screenInsetX, paneHalfH - screenInsetY, screenSurfaceZ, cx, cy);
+
+      ctx3D.save();
+      ctx3D.beginPath();
+      ctx3D.moveTo(screenTL.px, screenTL.py);
+      ctx3D.lineTo(screenTR.px, screenTR.py);
+      ctx3D.lineTo(screenBR.px, screenBR.py);
+      ctx3D.lineTo(screenBL.px, screenBL.py);
+      ctx3D.closePath();
+      ctx3D.clip(); // Professional 3D Quad Clip: Prevents any mesh lines from spilling outside 3D sash
+
+      // Semi-transparent charcoal mesh background
+      ctx3D.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      ctx3D.fill();
+
+      ctx3D.strokeStyle = 'rgba(203, 213, 225, 0.22)';
+      ctx3D.lineWidth = 0.5;
+      const verticalDivisions = Math.max(12, Math.round(scrW / 12));
+      const horizontalDivisions = Math.max(10, Math.round((glassH - screenInsetY * 2) / 12));
+      for (let i = 0; i <= verticalDivisions; i++) {
+        const t = i / verticalDivisions;
+        const top = lerpPoint(screenTL, screenTR, t);
+        const bottom = lerpPoint(screenBL, screenBR, t);
+        ctx3D.beginPath();
+        ctx3D.moveTo(top.px, top.py);
+        ctx3D.lineTo(bottom.px, bottom.py);
+        ctx3D.stroke();
+      }
+      for (let i = 0; i <= horizontalDivisions; i++) {
+        const t = i / horizontalDivisions;
+        const left = lerpPoint(screenTL, screenBL, t);
+        const right = lerpPoint(screenTR, screenBR, t);
+        ctx3D.beginPath();
+        ctx3D.moveTo(left.px, left.py);
+        ctx3D.lineTo(right.px, right.py);
+        ctx3D.stroke();
+      }
+      ctx3D.restore();
+
+      // Keep the insect screen divider attached to the same glass plane instead of floating as a 3D bar.
+      const midLeft = lerpPoint(screenTL, screenBL, 0.5);
+      const midRight = lerpPoint(screenTR, screenBR, 0.5);
+      ctx3D.beginPath();
+      ctx3D.moveTo(midLeft.px, midLeft.py);
+      ctx3D.lineTo(midRight.px, midRight.py);
+      ctx3D.strokeStyle = aluObj.borderHex;
+      ctx3D.lineWidth = 3;
+      ctx3D.stroke();
+    }
+
+    // D. Grill Patterns (3D Mullions)
+    const pat = state.pattern;
+    const inW = panelW - 2 * sashT;
+    const inH = panelH - 2 * sashT;
+    const grillZ = glassZ - 2; // Positioned on front surface of glass
+
+    const drawMullion = (mx, my, mw, mh) => {
+      draw3DBox(px + mx, my, grillZ, mw, mh, 6, aluObj.frameHex, aluObj.borderHex, faceLights);
+    };
+
+    if (pat === 'L1') {
+      drawMullion(0, 0, inW, 8);
+    } else if (pat === 'L2') {
+      drawMullion(0, 0, 8, inH);
+      drawMullion(0, 0, inW, 8);
+    } else if (pat === 'L3') {
+      drawMullion(0, 0, 8, inH);
+      drawMullion(0, -inH / 4, inW, 8);
+      drawMullion(0, inH / 4, inW, 8);
+    } else if (pat === 'L4') {
+      for (let s = 1; s <= 3; s++) {
+        drawMullion(0, -inH / 2 + (inH * s) / 4, inW, 8);
+      }
+    } else if (pat === 'L5') { // Cross Modern
+      const p1 = project3D(px - inW / 2, -inH / 2, grillZ, cx, cy);
+      const p2 = project3D(px + inW / 2, inH / 2, grillZ, cx, cy);
+      const p3 = project3D(px + inW / 2, -inH / 2, grillZ, cx, cy);
+      const p4 = project3D(px - inW / 2, inH / 2, grillZ, cx, cy);
+
+      ctx3D.strokeStyle = aluObj.borderHex;
+      ctx3D.lineWidth = 5;
+      ctx3D.beginPath(); ctx3D.moveTo(p1.px, p1.py); ctx3D.lineTo(p2.px, p2.py); ctx3D.stroke();
+      ctx3D.beginPath(); ctx3D.moveTo(p3.px, p3.py); ctx3D.lineTo(p4.px, p4.py); ctx3D.stroke();
+    } else if (pat === 'L6') { // Kick Plate (Solid bottom panel)
+      const kickH = inH * 0.35;
+      draw3DBox(px, inH / 2 - kickH / 2, grillZ, inW, kickH, 10, aluObj.frameHex, aluObj.borderHex, faceLights);
+    } else if (pat === 'L8') {
+      drawMullion(0, 0, 8, inH);
+      for (let s = 1; s <= 3; s++) {
+        drawMullion(0, -inH / 2 + (inH * s) / 4, inW, 8);
+      }
+    } else if (pat === 'L16') {
+      for (let v = 1; v <= 3; v++) drawMullion(-inW / 2 + (inW * v) / 4, 0, 8, inH);
+      for (let h = 1; h <= 3; h++) drawMullion(0, -inH / 2 + (inH * h) / 4, inW, 8);
+    }
+
+    // E. Ergonomic 3D Aluminum Handle
+    const isLeftSash = p.id === 0;
+    const handleOffsetX = isLeftSash ? (panelW / 2 - sashT / 2) : (-panelW / 2 + sashT / 2);
+    const handleZ = pz - sashD / 2 - 4;
+    const handleColor = state.aluColor === 'white' ? '#475569' : '#d4af37';
+    
+    draw3DBox(px + handleOffsetX, 0, handleZ, 8, 50, 10, handleColor, '#0f172a');
+    draw3DBox(px + handleOffsetX - 1.5, 0, handleZ - 2, 2.5, 40, 2, 'rgba(255,255,255,0.26)', 'rgba(255,255,255,0)');
+  });
+}
+// CONTROL HANDLERS & UI
+// -------------------------------------------------------------
+
+function setTimeOfDay(mode) {
+  state.timeOfDay = mode;
+  playSound('click');
+  ['timeNoon', 'timeMorning', 'timeSunset', 'timeNight'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('active', id.toLowerCase().includes(mode));
+  });
+  render3DScene();
+}
+
+function setProductType(type) {
+  playSound('click');
+  state.type = type;
+  document.getElementById('btnTypeSLWD').classList.toggle('active', type === 'SLWD');
+  document.getElementById('btnTypeSLD').classList.toggle('active', type === 'SLD');
+
+  if (type === 'SLWD') {
+    if (state.pattern !== 'L0' && state.pattern !== 'L1' && state.pattern !== 'L2' && state.pattern !== 'L16') {
+      state.pattern = 'L0';
+    }
+  } else {
+    if (state.panels === 3) state.panels = 2;
+    if (state.glassColor === 'frosted') state.glassColor = 'clear';
+    if (state.pattern !== 'L0' && state.pattern !== 'L2' && state.pattern !== 'L3' && state.pattern !== 'L4' && state.pattern !== 'L5' && state.pattern !== 'L6' && state.pattern !== 'L8') {
+      state.pattern = 'L0';
+    }
+  }
+
+  renderSwatches();
+  updateLabels();
+  updateProductCode();
+  calculatePrice();
+  render3DScene();
+}
+
+function renderSwatches() {
+  const lang = state.lang;
+  const isSLWD = state.type === 'SLWD';
+
+  // Panels Grid
+  const panelOptions = isSLWD ? [2, 3, 4] : [2, 4];
+  document.getElementById('gridPanels').innerHTML = panelOptions.map(p => `
+    <div class="swatch-btn ${state.panels === p ? 'selected' : ''}" onclick="selectOpt('panels', ${p})">
+      ${p} ${lang === 'TH' ? 'บาน' : 'Panels'}
+    </div>
+  `).join('');
+
+  // Aluminum Colors
+  document.getElementById('gridAlu').innerHTML = data.aluColors.map(c => `
+    <div class="swatch-btn ${state.aluColor === c.id ? 'selected' : ''}" onclick="selectOpt('aluColor', '${c.id}')">
+      <span class="swatch-circle" style="background:${c.hex}"></span>${c.label[lang]}
+    </div>
+  `).join('');
+
+  // Glass Colors
+  const allowedGlass = isSLWD ? data.glassColors : data.glassColors.filter(g => g.id !== 'frosted');
+  document.getElementById('gridGlass').innerHTML = allowedGlass.map(g => `
+    <div class="swatch-btn ${state.glassColor === g.id ? 'selected' : ''}" onclick="selectOpt('glassColor', '${g.id}')">
+      <span class="swatch-circle" style="background:${g.hex || '#bae6fd'}"></span>${g.label[lang]}
+    </div>
+  `).join('');
+
+  // Screens
+  document.getElementById('gridScreen').innerHTML = data.screens.map(s => `
+    <div class="swatch-btn ${state.screen === s.id ? 'selected' : ''}" onclick="selectOpt('screen', '${s.id}')">
+      ${s.label[lang]}
+    </div>
+  `).join('');
+
+  // Patterns
+  const patternsList = isSLWD ? data.slwdPatterns : data.sldPatterns;
+  document.getElementById('gridPattern').innerHTML = patternsList.map(pt => `
+    <div class="swatch-btn ${state.pattern === pt.id ? 'selected' : ''}" onclick="selectOpt('pattern', '${pt.id}')">
+      ${pt.label}
+    </div>
+  `).join('');
+}
+
+function selectOpt(key, val) {
+  state[key] = val;
+  playSound('click');
+  renderSwatches();
+  updateLabels();
+  updateProductCode();
+  calculatePrice();
+  render3DScene();
+}
+
+function updateLabels() {
+  const lang = state.lang;
+  document.getElementById('valPanels').textContent = `${state.panels} ${lang === 'TH' ? 'บาน' : 'Panels'}`;
+  document.getElementById('valAlu').textContent = (data.aluColors.find(c => c.id === state.aluColor) || data.aluColors[0]).label[lang];
+  document.getElementById('valGlass').textContent = data.glassColors.find(g => g.id === state.glassColor).label[lang];
+  document.getElementById('valScreen').textContent = state.screen === 'N' ? (lang === 'TH' ? 'ใส่ (N)' : 'Included (N)') : (lang === 'TH' ? 'ไม่ใส่ (X)' : 'Excluded (X)');
+  document.getElementById('valPattern').textContent = state.pattern;
+}
+
+function updateProductCode() {
+  const code = `${state.type}-${state.panels}B-${state.aluColor.toUpperCase()}-${state.glassColor.toUpperCase()}-${state.screen}-${state.pattern}`;
+  document.getElementById('productCodeDisplay').textContent = code;
+}
+
+function calculatePrice() {
+  const basePrice = state.type === 'SLWD' ? 3800 : 7500;
+  const panelPrice = state.panels * (state.type === 'SLWD' ? 1800 : 3500);
+  const aluPrice = state.aluColor === 'black' ? 1200 : 0;
+  const glassPrice = state.glassColor === 'tea' || state.glassColor === 'green' ? 1500 : (state.glassColor === 'frosted' ? 2000 : 0);
+  const screenPrice = state.screen === 'N' ? 1800 : 0;
+  const patternPrice = state.pattern === 'L0' ? 0 : 2500;
+
+  const total = Math.round(basePrice + panelPrice + aluPrice + glassPrice + screenPrice + patternPrice);
+  document.getElementById('priceDisplay').textContent = `฿ ${total.toLocaleString()}`;
+}
+
+function toggleSlideOpen() {
+  playSound('latch');
+  state.isOpen = !state.isOpen;
+  const btn = document.getElementById('btnSlideOpen');
+  btn.classList.toggle('active', state.isOpen);
+  document.getElementById('lblSlideOpen').textContent = state.isOpen ? dict[state.lang].lblSlideClose : dict[state.lang].lblSlideOpen;
+  render3DScene();
+}
+
+function toggleAutoRotate() {
+  playSound('click');
+  state.autoRotate = !state.autoRotate;
+  document.getElementById('btnRotate3D').classList.toggle('active', state.autoRotate);
+}
+
+function reset3DCamera() {
+  playSound('click');
+  state.autoRotate = false;
+  document.getElementById('btnRotate3D').classList.remove('active');
+  camState.rotY = -0.35;
+  camState.rotX = 0.12;
+  camState.zoom = 1.0;
+  render3DScene();
+}
+
+function toggleLanguage() {
+  state.lang = state.lang === 'TH' ? 'ENG' : 'TH';
+  playSound('click');
+
+  const t = dict[state.lang];
+  for (let key in t) {
+    const el = document.getElementById(key);
+    if (el) el.textContent = t[key];
+  }
+
+  document.getElementById('lblSlideOpen').textContent = state.isOpen ? t.lblSlideClose : t.lblSlideOpen;
+  renderSwatches();
+  updateLabels();
+}
+
+function copyProductCode() {
+  const code = document.getElementById('productCodeDisplay').textContent;
+  navigator.clipboard.writeText(code);
+  playSound('click');
+  alert(`📋 ${state.lang === 'TH' ? 'คัดลอกรหัสสินค้า 3D แล้ว:' : '3D Product Code Copied:'}\n${code}`);
+}
+
+// Modal Handlers
+function openQuoteModal() {
+  playSound('click');
+  const lang = state.lang;
+  document.getElementById('mCodeVal').textContent = document.getElementById('productCodeDisplay').textContent;
+  document.getElementById('mType').textContent = state.type === 'SLWD' ? 'หน้าต่างบานเลื่อน (SLWD Window)' : 'ประตูบานเลื่อน (SLD Door)';
+  document.getElementById('mPanels').textContent = `${state.panels} ${lang === 'TH' ? 'บาน' : 'Panels'}`;
+  document.getElementById('mAlu').textContent = (data.aluColors.find(c => c.id === state.aluColor) || data.aluColors[0]).label[lang];
+  document.getElementById('mGlass').textContent = data.glassColors.find(g => g.id === state.glassColor).label[lang];
+  document.getElementById('mScreen').textContent = state.screen === 'N' ? 'ใส่ (N)' : 'ไม่ใส่ (X)';
+  document.getElementById('mPattern').textContent = state.pattern;
+  document.getElementById('mPrice').textContent = document.getElementById('priceDisplay').textContent;
+
+  document.getElementById('quoteModal').classList.add('active');
+}
+
+function closeQuoteModal() { document.getElementById('quoteModal').classList.remove('active'); }
+
+async function submitQuote() {
+  playSound('latch');
+  const code = document.getElementById('productCodeDisplay').textContent;
+  const clientNameInput = document.getElementById('clientName');
+  const clientPhoneInput = document.getElementById('clientPhone');
+  const clientName = clientNameInput ? clientNameInput.value : '';
+  const clientPhone = clientPhoneInput ? clientPhoneInput.value : '';
+  const priceText = document.getElementById('mPrice') ? document.getElementById('mPrice').textContent : '-';
+
+  if (supabaseClient) {
+    try {
+      await supabaseClient.from('quotes').insert([{
+        product_code: code,
+        client_name: clientName,
+        client_phone: clientPhone,
+        estimated_price: priceText,
+        product_type: state.type,
+        panels: state.panels,
+        alu_color: state.aluColor,
+        glass_color: state.glassColor,
+        screen: state.screen,
+        pattern: state.pattern,
+        created_at: new Date().toISOString()
+      }]);
+    } catch (e) {
+      console.log('Supabase Quote insert info:', e);
+    }
+  }
+
+  alert(`✨ สรุปรายการสเปก 3D อลูมิเนียมเรียบร้อยแล้ว!\n\nรหัสสินค้า: ${code}\nบันทึกข้อมูลสเปกเข้าสู่ระบบ Supabase เรียบร้อยแล้ว`);
+  closeQuoteModal();
+}
+
+// Launch Standalone Engine
+function startEngine() {
+  if (engineStarted) return;
+  engineStarted = true;
+
+  renderSwatches();
+  updateLabels();
+  updateProductCode();
+  calculatePrice();
+  init3DCCanvas();
+  drawColorPickerPlaceholder();
+  syncColorPickerUI();
+  const pickerCanvas = document.getElementById('colorPickerCanvas');
+  if (pickerCanvas) pickerCanvas.addEventListener('click', pickColorFromImage);
+  if (typeof loadPatternsFromSupabase === 'function') {
+    loadPatternsFromSupabase();
+  }
+}
+
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
+  startEngine();
+} else {
+  window.addEventListener('DOMContentLoaded', startEngine, { once: true });
+}
+</script>
+</body>
+</html>
